@@ -221,6 +221,7 @@ func cycle_height() -> void:
 	var idx := STRIP_STEPS.find(strip_height)
 	strip_height = STRIP_STEPS[(idx + 1) % STRIP_STEPS.size()]
 	strip.custom_minimum_size.y = strip_height
+	class_icon.custom_minimum_size = Vector2(strip_height - 16, strip_height - 16)
 	apply_window()
 
 
@@ -269,7 +270,7 @@ func build_strip() -> PanelContainer:
 	var badge_row := HBoxContainer.new()
 	badge_row.add_theme_constant_override("separation", 5)
 	badge.add_child(badge_row)
-	class_icon = Ui.glyph("embers", 16.0, Ui.GOLD_SOFT)
+	class_icon = Ui.glyph("embers", strip_height - 16.0, Ui.GOLD_SOFT)
 	badge_row.add_child(class_icon)
 	class_label = Ui.label("", 14, Ui.TEXT)
 	class_label.add_theme_font_override("font", Ui.font_weight(600))
@@ -299,7 +300,7 @@ func build_strip() -> PanelContainer:
 	var shard_row := HBoxContainer.new()
 	shard_row.add_theme_constant_override("separation", 5)
 	shard_chip.add_child(shard_row)
-	shard_row.add_child(Ui.glyph("crystal", 15.0, Color(0.62, 0.86, 1.0)))
+	shard_row.add_child(Ui.art_rect("skills", "ice_shard", 15.0, "crystal", Color(0.62, 0.86, 1.0)))
 	shard_label = Ui.label("0", 13, Color(0.78, 0.92, 1.0))
 	shard_row.add_child(shard_label)
 	row.add_child(shard_chip)
@@ -513,6 +514,16 @@ func item_art_name(item_name: String, slot: String = "", base: String = "") -> S
 	if ITEM_ART.has(slot):
 		return "items/" + str(ITEM_ART[slot])
 	return ""
+
+
+# A button with a painted icon in its own colors (white tint matches the theme).
+func painted_button(text: String, folder: String, art_name: String) -> Button:
+	var b := Ui.button(text)
+	b.icon = Ui.art(folder, art_name)
+	b.add_theme_color_override("icon_normal_color", Color(1, 1, 1, 1))
+	b.add_theme_color_override("icon_hover_color", Color(1, 1, 1, 1))
+	b.add_theme_color_override("icon_pressed_color", Color(1, 1, 1, 1))
+	return b
 
 
 # A painted item tile (painted art inside a colored frame), or the glyph tile.
@@ -747,15 +758,20 @@ func tab_inventory() -> void:
 	wallet.add_theme_constant_override("separation", 6)
 	tab_body.add_child(wallet)
 	var currencies := [
-		["shard", "Shard", "crystal", Color(0.60, 0.86, 1.0)],
-		["ember", "Ember", "fire_small", Color(1.0, 0.58, 0.30)],
-		["rune", "Rune", "rune", Color(0.72, 0.66, 1.0)],
-		["sigil", "Sigil", "sigil", Color(0.95, 0.58, 0.74)],
-		["essence", "Essence", "flask", Color(0.58, 0.90, 0.68)],
-		["core", "Core", "orb", Color(1.0, 0.82, 0.40)],
+		["shard", "Shard", "crystal", Color(0.60, 0.86, 1.0), "skills/ice_shard"],
+		["ember", "Ember", "fire_small", Color(1.0, 0.58, 0.30), "skills/fireball"],
+		["rune", "Rune", "rune", Color(0.72, 0.66, 1.0), ""],
+		["sigil", "Sigil", "sigil", Color(0.95, 0.58, 0.74), ""],
+		["essence", "Essence", "flask", Color(0.58, 0.90, 0.68), ""],
+		["core", "Core", "orb", Color(1.0, 0.82, 0.40), ""],
 	]
 	for c in currencies:
-		wallet.add_child(Ui.chip(c[2], "%s  %d" % [c[1], st[c[0]]], c[3]))
+		var chip_text := "%s  %d" % [c[1], st[c[0]]]
+		if c[4] != "":
+			var parts := str(c[4]).split("/")
+			wallet.add_child(Ui.chip_art(parts[0], parts[1], chip_text, c[3], Ui.BG_CARD, 8.0, c[2]))
+		else:
+			wallet.add_child(Ui.chip(c[2], chip_text, c[3]))
 
 	# Craft material picker.
 	var top := HBoxContainer.new()
@@ -815,7 +831,7 @@ func tab_inventory() -> void:
 			text_col.add_child(Ui.label(str(lines[i]), 12, Color(0.70, 0.74, 0.78)))
 
 		if not equipped:
-			var equip_btn := Ui.button("Equip", "shield_check")
+			var equip_btn := painted_button("Equip", "items", "kite_shield")
 			equip_btn.tooltip_text = "Put this item on"
 			equip_btn.pressed.connect(do_equip.bind(int(item["uid"])))
 			row.add_child(equip_btn)
@@ -1005,7 +1021,7 @@ func tab_maps() -> void:
 		var brow := HBoxContainer.new()
 		brow.add_theme_constant_override("separation", 8)
 		banner.add_child(brow)
-		brow.add_child(Ui.glyph("sword", 18.0, Ui.GOLD))
+		brow.add_child(Ui.art_rect("items", "greatsword", 18.0, "sword", Ui.GOLD))
 		var bl := Ui.label(last_result, 14, Color(1.0, 0.9, 0.62))
 		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1064,7 +1080,7 @@ func tab_maps() -> void:
 		var reward := Ui.label("Reward: %d XP, %d Shards" % [int(row["xp"]), int(row["shards"])], 12, Color(0.68, 0.78, 0.86) if unlocked else Ui.DIM)
 		vcol.add_child(reward)
 
-		var run := Ui.button("Run", "sword" if unlocked else "padlock")
+		var run := painted_button("Run", "items", "greatsword") if unlocked else Ui.button("Run", "padlock")
 		run.tooltip_text = "Run this dungeon" if unlocked else str(row["unlock_text"])
 		run.disabled = not unlocked
 		run.pressed.connect(do_run_dungeon.bind(str(row["id"])))
