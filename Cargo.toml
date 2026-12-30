@@ -1,0 +1,8 @@
+[workspace]
+members = ["crates/ashbound-core", "crates/ashbound-gdext"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
