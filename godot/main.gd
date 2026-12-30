@@ -272,8 +272,8 @@ func build_strip() -> PanelContainer:
 	badge.add_child(badge_row)
 	class_icon = Ui.glyph("embers", strip_height - 16.0, Ui.GOLD_SOFT)
 	badge_row.add_child(class_icon)
-	class_label = Ui.label("", 14, Ui.TEXT)
-	class_label.add_theme_font_override("font", Ui.font_weight(600))
+	class_label = Ui.label("", 14, Color(1.0, 0.96, 0.88))
+	class_label.add_theme_font_override("font", Ui.font_weight(700))
 	badge_row.add_child(class_label)
 	row.add_child(badge)
 

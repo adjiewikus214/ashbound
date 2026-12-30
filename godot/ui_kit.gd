@@ -67,10 +67,17 @@ class Meter extends Control:
 		draw_style_box(bg, Rect2(Vector2.ZERO, size))
 		var w := (size.x - 4.0) * clampf(ratio, 0.0, 1.0)
 		if w > 0.5:
+			var fw := maxf(w, 4.0)
 			var fg := StyleBoxFlat.new()
 			fg.bg_color = fill
 			fg.set_corner_radius_all(3)
-			draw_style_box(fg, Rect2(Vector2(2.0, 2.0), Vector2(maxf(w, 4.0), size.y - 4.0)))
+			draw_style_box(fg, Rect2(Vector2(2.0, 2.0), Vector2(fw, size.y - 4.0)))
+			# A soft top gloss makes the filled part read as a lit bar.
+			var gloss := StyleBoxFlat.new()
+			gloss.bg_color = Color(1, 1, 1, 0.16)
+			gloss.corner_radius_top_left = 2
+			gloss.corner_radius_top_right = 2
+			draw_style_box(gloss, Rect2(Vector2(3.0, 3.0), Vector2(maxf(fw - 2.0, 1.0), maxf((size.y - 4.0) * 0.36, 2.0))))
 
 
 # --- textures ----------------------------------------------------------------
