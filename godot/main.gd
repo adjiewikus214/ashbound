@@ -771,7 +771,7 @@ func tab_inventory() -> void:
 			var parts := str(c[4]).split("/")
 			wallet.add_child(Ui.chip_art(parts[0], parts[1], chip_text, c[3], Ui.BG_CARD, 8.0, c[2]))
 		else:
-			wallet.add_child(Ui.chip(c[2], chip_text, c[3]))
+			wallet.add_child(Ui.chip(c[2], chip_text, c[3], Ui.BG_CARD, 8.0, true))
 
 	# Craft material picker.
 	var top := HBoxContainer.new()

@@ -179,6 +179,17 @@ static func glyph(icon_name: String, px: float, color: Color) -> TextureRect:
 	return t
 
 
+# A glyph inside a small dark framed tile, so it matches painted icon tiles.
+static func framed_glyph(icon_name: String, color: Color, px: float = 16.0) -> PanelContainer:
+	var box := PanelContainer.new()
+	box.custom_minimum_size = Vector2(px, px)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_stylebox_override("panel", flat(Color(0.075, 0.06, 0.05, 0.98), Color(0.46, 0.37, 0.25, 0.95), 2, 1.0, 1.0))
+	box.add_child(glyph(icon_name, px - 2.0, color))
+	return box
+
+
 # --- styles and small builders -----------------------------------------------
 
 static func flat(bg: Color, border: Color = Color(0, 0, 0, 0), radius: int = 6, margin_h: float = 8.0, margin_v: float = 4.0) -> StyleBoxFlat:
@@ -254,7 +265,7 @@ static func button(text: String, icon_name: String = "") -> Button:
 
 
 # A rounded dark chip with an icon and a short text.
-static func chip(icon_name: String, text: String, color: Color, bg: Color = BG_CARD, pad_h: float = 8.0) -> PanelContainer:
+static func chip(icon_name: String, text: String, color: Color, bg: Color = BG_CARD, pad_h: float = 8.0, framed: bool = false) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", flat(bg, Color(0.30, 0.26, 0.22, 0.85), 5, pad_h, 3.0))
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -262,7 +273,10 @@ static func chip(icon_name: String, text: String, color: Color, bg: Color = BG_C
 	row.add_theme_constant_override("separation", 5)
 	p.add_child(row)
 	if icon_name != "":
-		row.add_child(glyph(icon_name, 16.0, color))
+		if framed:
+			row.add_child(framed_glyph(icon_name, color))
+		else:
+			row.add_child(glyph(icon_name, 16.0, color))
 	row.add_child(label(text, 13, color))
 	return p
 
