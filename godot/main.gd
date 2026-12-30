@@ -258,7 +258,7 @@ func build_strip() -> PanelContainer:
 	var logo := HBoxContainer.new()
 	logo.add_theme_constant_override("separation", 5)
 	row.add_child(logo)
-	logo.add_child(Ui.glyph("embers", 22.0, Ui.EMBER))
+	logo.add_child(Ui.art_rect("skills", "fireball", 22.0, "embers", Ui.EMBER))
 	var title := Ui.label("ASHBOUND", 17, Ui.GOLD)
 	title.add_theme_font_override("font", Ui.font_weight(700))
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -344,9 +344,9 @@ func build_panel() -> PanelContainer:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
 	col.add_child(tabs)
-	var tab_icons := ["bag", "tree", "book", "portal"]
+	var tab_art := [["items", "plate_armor"], ["skills", "nature_heal"], ["skills", "crossed_slash"], ["bosses", "lich"]]
 	for i in TAB_NAMES.size():
-		var b := Ui.button(TAB_NAMES[i], tab_icons[i])
+		var b := painted_button(TAB_NAMES[i], tab_art[i][0], tab_art[i][1])
 		b.add_theme_font_override("font", Ui.font_weight(600))
 		b.pressed.connect(select_tab.bind(i))
 		tabs.add_child(b)
@@ -440,7 +440,7 @@ func style_tab_button(b: Button, active: bool) -> void:
 	if active:
 		b.add_theme_stylebox_override("disabled", Ui.flat(Color(0.26, 0.19, 0.11, 0.98), Ui.GOLD, 5, 10.0, 4.0))
 		b.add_theme_color_override("font_disabled_color", Ui.GOLD)
-		b.add_theme_color_override("icon_disabled_color", Ui.GOLD)
+		b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 1))
 	else:
 		b.remove_theme_stylebox_override("disabled")
 		b.remove_theme_color_override("font_disabled_color")
@@ -762,8 +762,8 @@ func tab_inventory() -> void:
 		["ember", "Ember", "fire_small", Color(1.0, 0.58, 0.30), "skills/fireball"],
 		["rune", "Rune", "rune", Color(0.72, 0.66, 1.0), ""],
 		["sigil", "Sigil", "sigil", Color(0.95, 0.58, 0.74), ""],
-		["essence", "Essence", "flask", Color(0.58, 0.90, 0.68), ""],
-		["core", "Core", "orb", Color(1.0, 0.82, 0.40), ""],
+		["essence", "Essence", "flask", Color(0.58, 0.90, 0.68), "skills/nature_heal"],
+		["core", "Core", "orb", Color(1.0, 0.82, 0.40), "skills/divine_light"],
 	]
 	for c in currencies:
 		var chip_text := "%s  %d" % [c[1], st[c[0]]]
@@ -1080,7 +1080,7 @@ func tab_maps() -> void:
 		var reward := Ui.label("Reward: %d XP, %d Shards" % [int(row["xp"]), int(row["shards"])], 12, Color(0.68, 0.78, 0.86) if unlocked else Ui.DIM)
 		vcol.add_child(reward)
 
-		var run := painted_button("Run", "items", "greatsword") if unlocked else Ui.button("Run", "padlock")
+		var run := painted_button("Run", "items", "greatsword") if unlocked else Ui.button("Locked", "padlock")
 		run.tooltip_text = "Run this dungeon" if unlocked else str(row["unlock_text"])
 		run.disabled = not unlocked
 		run.pressed.connect(do_run_dungeon.bind(str(row["id"])))
