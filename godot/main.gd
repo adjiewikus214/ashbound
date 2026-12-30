@@ -763,7 +763,7 @@ func tab_inventory() -> void:
 		["rune", "Rune", "rune", Color(0.72, 0.66, 1.0), ""],
 		["sigil", "Sigil", "sigil", Color(0.95, 0.58, 0.74), ""],
 		["essence", "Essence", "flask", Color(0.58, 0.90, 0.68), "skills/nature_heal"],
-		["core", "Core", "orb", Color(1.0, 0.82, 0.40), "skills/divine_light"],
+		["core", "Core", "orb", Color(1.0, 0.82, 0.40), ""],
 	]
 	for c in currencies:
 		var chip_text := "%s  %d" % [c[1], st[c[0]]]

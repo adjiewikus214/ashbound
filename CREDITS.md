@@ -28,7 +28,8 @@ exported builds.
 `godot/art/items/ember_bow.png` is from **Fantasy RPG Icons 3** by **Drummyfish**
 on OpenGameArt (CC0 1.0, no credit needed):
 https://opengameart.org/content/fantasy-rpg-icons-3 (file `icon_bow.png`)
-Change: the dark background was removed.
+Changes: the dark background was removed, and the bow was darkened and
+slightly desaturated to match the other item icons.
 
 
 ## Icons
