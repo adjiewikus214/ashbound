@@ -150,6 +150,20 @@ static func art(folder: String, art_name: String) -> Texture2D:
 	return tex
 
 
+# Load a pixel sprite atlas from art/sprites. Each atlas has nine frames in
+# one row: idle 0-3, run 0-3, hit 0. Returns null if the file is missing.
+static func sprite(sprite_name: String) -> Texture2D:
+	var key := "sprite/%s" % sprite_name
+	if _icons.has(key):
+		return _icons[key]
+	var path := "res://art/sprites/%s.png" % sprite_name
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	_icons[key] = tex
+	return tex
+
+
 # A painted art image that keeps its aspect ratio, never catches the mouse,
 # and falls back to the plain glyph icon if the file is missing.
 static func art_rect(folder: String, art_name: String, px: float, fallback: String, color: Color) -> TextureRect:

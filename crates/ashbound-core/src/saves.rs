@@ -14,7 +14,7 @@ use crate::tree::TreeBuild;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const SAVE_VERSION: u32 = 4;
+pub const SAVE_VERSION: u32 = 5;
 
 /// Seconds since the Unix epoch. Used for the save time and offline time.
 pub fn now_unix() -> u64 {
@@ -26,18 +26,39 @@ pub fn now_unix() -> u64 {
 
 /// Everything the player owns. Behind an interface so a server can replace
 /// it; local items stay untradeable.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+fn default_stash_size() -> usize {
+    40
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Inventory {
     /// Items by slot. `None` means the slot is empty.
     pub equipped: BTreeMap<String, Option<Item>>,
     /// Bag items, capped by slot count.
     pub bag: Vec<Item>,
     pub bag_size: usize,
+    /// Long-term storage, capped by slot count.
+    #[serde(default)]
+    pub stash: Vec<Item>,
+    #[serde(default = "default_stash_size")]
+    pub stash_size: usize,
+}
+
+impl Default for Inventory {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Inventory {
     pub fn new() -> Self {
-        Self { equipped: BTreeMap::new(), bag: Vec::new(), bag_size: 40 }
+        Self {
+            equipped: BTreeMap::new(),
+            bag: Vec::new(),
+            bag_size: 40,
+            stash: Vec::new(),
+            stash_size: default_stash_size(),
+        }
     }
 
     pub fn equip(&mut self, item: Item) -> Option<Item> {
@@ -54,8 +75,23 @@ impl Inventory {
         true
     }
 
+    pub fn add_to_stash(&mut self, item: Item) -> bool {
+        if self.stash.len() >= self.stash_size {
+            return false;
+        }
+        self.stash.push(item);
+        true
+    }
+
+    pub fn take_from_stash(&mut self, uid: u64) -> Option<Item> {
+        let pos = self.stash.iter().position(|i| i.uid == uid)?;
+        Some(self.stash.remove(pos))
+    }
+
     pub fn total_items(&self) -> usize {
-        self.bag.len() + self.equipped.values().filter(|v| v.is_some()).count()
+        self.bag.len()
+            + self.stash.len()
+            + self.equipped.values().filter(|v| v.is_some()).count()
     }
 
     /// Equipped items, one optional per slot.
@@ -219,6 +255,20 @@ fn migrate(raw: &mut serde_json::Value, from: u32) -> Result<(), SaveError> {
             state["dungeons_cleared"] = serde_json::json!([]);
         }
     }
+    if from < 5 {
+        // v4 -> v5 adds the stash, a second storage grid with its own size.
+        let state = raw
+            .get_mut("state")
+            .ok_or_else(|| SaveError::Corrupt("missing state".into()))?;
+        if let Some(inv) = state.get_mut("inventory") {
+            if inv.get("stash").is_none() {
+                inv["stash"] = serde_json::json!([]);
+            }
+            if inv.get("stash_size").is_none() {
+                inv["stash_size"] = serde_json::json!(40);
+            }
+        }
+    }
     raw["version"] = serde_json::json!(SAVE_VERSION);
     Ok(())
 }
@@ -228,6 +278,11 @@ pub fn has_duplicate_uids(state: &GameState) -> bool {
     let mut seen = std::collections::BTreeSet::new();
     let mut check = |u: u64| seen.insert(u);
     for it in &state.inventory.bag {
+        if !check(it.uid) {
+            return true;
+        }
+    }
+    for it in &state.inventory.stash {
         if !check(it.uid) {
             return true;
         }
@@ -245,6 +300,9 @@ impl GameState {
     pub fn factory(&self) -> ItemFactory {
         let mut max_uid = self.next_uid.saturating_sub(1);
         for it in &self.inventory.bag {
+            max_uid = max_uid.max(it.uid);
+        }
+        for it in &self.inventory.stash {
             max_uid = max_uid.max(it.uid);
         }
         for it in self.inventory.equipped.values().flatten() {

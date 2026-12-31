@@ -103,6 +103,10 @@ impl AshboundBridge {
             ("tree_allocated", n(allocated as i64)),
             ("tree_points", n(earned as i64)),
             ("tree_free", n(earned.saturating_sub(allocated) as i64)),
+            ("bag_count", n(st.inventory.bag.len() as i64)),
+            ("bag_size", n(st.inventory.bag_size as i64)),
+            ("stash_count", n(st.inventory.stash.len() as i64)),
+            ("stash_size", n(st.inventory.stash_size as i64)),
             ("shard", n(st.wallet.shard as i64)),
             ("ember", n(st.wallet.ember as i64)),
             ("rune", n(st.wallet.rune as i64)),
@@ -128,6 +132,36 @@ impl AshboundBridge {
         array(out)
     }
 
+    /// Stash items, in storage order.
+    #[func]
+    fn stash(&self) -> VarArray {
+        let mut out = Vec::new();
+        if let Some(sess) = &self.session {
+            for item in &sess.state.inventory.stash {
+                out.push(Variant::from(item_dict(item, false)));
+            }
+        }
+        array(out)
+    }
+
+    /// Move a bag item into the stash.
+    #[func]
+    fn deposit(&mut self, uid: i64) -> bool {
+        self.session
+            .as_mut()
+            .map(|s| s.deposit(uid.max(0) as u64))
+            .unwrap_or(false)
+    }
+
+    /// Move a stash item back to the bag.
+    #[func]
+    fn withdraw(&mut self, uid: i64) -> bool {
+        self.session
+            .as_mut()
+            .map(|s| s.withdraw(uid.max(0) as u64))
+            .unwrap_or(false)
+    }
+
     #[func]
     fn equip(&mut self, uid: i64) -> bool {
         self.session
@@ -142,6 +176,15 @@ impl AshboundBridge {
             .as_mut()
             .map(|s| s.salvage(uid.max(0) as u64))
             .unwrap_or(false)
+    }
+
+    /// True when the bag has room to move a stash item back.
+    #[func]
+    fn bag_space(&self) -> i64 {
+        self.session
+            .as_ref()
+            .map(|s| (s.state.inventory.bag_size.saturating_sub(s.state.inventory.bag.len())) as i64)
+            .unwrap_or(0)
     }
 
     /// Use one crafting material on a bag item. Returns "" on success,

@@ -32,6 +32,22 @@ Changes: the dark background was removed, and the bow was darkened and
 slightly desaturated to match the other item icons.
 
 
+## Pixel character sprites
+
+The PNG atlases in `godot/art/sprites/` come from **16x16 DungeonTileset II
+v1.7** by **0x72 (Robert)**, released under **CC0 1.0 Universal (public
+domain)**:
+- Source: https://0x72.itch.io/dungeontileset-ii
+- Frames used from the mirror:
+  https://github.com/ernestwwchin/myworld/tree/main/public/assets/vendor/0x72_dungeon/0x72_DungeonTilesetII_v1.7/frames
+
+Changes: individual 16 px and 32 px frames were packed into nine-frame
+horizontal atlases (idle frames 0-3, run frames 4-7, hit frame 8).
+`chest_mimic` loops its three open frames, and `necromancer` repeats its four
+animation frames. Used by `godot/arena.gd` for the animated fight scene and
+by `godot/main.gd` for the Inventory portrait.
+
+
 ## Icons
 
 The icons in `godot/art/icons/` are PNG files made from the SVG icons on

@@ -184,6 +184,30 @@ impl Session {
         true
     }
 
+    /// Move a bag item into the stash. Fails when the stash is full.
+    pub fn deposit(&mut self, uid: u64) -> bool {
+        let Some(pos) = self.state.inventory.bag.iter().position(|i| i.uid == uid) else {
+            return false;
+        };
+        if self.state.inventory.stash.len() >= self.state.inventory.stash_size {
+            return false;
+        }
+        let item = self.state.inventory.bag.remove(pos);
+        self.state.inventory.add_to_stash(item)
+    }
+
+    /// Move a stash item back into the bag. Fails when the bag is full.
+    pub fn withdraw(&mut self, uid: u64) -> bool {
+        if self.state.inventory.bag.len() >= self.state.inventory.bag_size {
+            return false;
+        }
+        let Some(item) = self.state.inventory.take_from_stash(uid) else {
+            return false;
+        };
+        self.state.inventory.bag.push(item);
+        true
+    }
+
     /// Salvage a bag item for Shards. Equipped items and the last item cannot go.
     pub fn salvage(&mut self, uid: u64) -> bool {
         let Some(pos) = self.state.inventory.bag.iter().position(|i| i.uid == uid) else {
